@@ -373,7 +373,6 @@ jobs:
         uses: ./ci/.forgejo/actions/publish
         env:
           RELEASE_WRITE_TOKEN: ${{ secrets.RELEASE_WRITE_TOKEN }}
-          GITHUB_RELEASE_SYNC_TOKEN: ${{ secrets.GH_RELEASE_SYNC_TOKEN }}
         with:
           repository: warp
           tag: ${{ needs.prepare.outputs.tag }}

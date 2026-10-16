@@ -1,4 +1,4 @@
-name: Publish verified assets to Forgejo with optional GitHub fallback
+name: Publish verified assets to Forgejo
 inputs:
   repository:
     required: true
