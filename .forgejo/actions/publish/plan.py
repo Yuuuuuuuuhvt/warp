@@ -25,7 +25,14 @@ if not force:
   published=original.group(1) if original else r.get('published_at') or r.get('created_at')
   if complete and published and datetime.datetime.fromisoformat(published.replace('Z','+00:00'))>=midnight:
    needs_mac=False;matrix['include']=[];break
+need_linux=bool(matrix['include'])
+if not need_linux:
+ # Forgejo 15.0.10 expands an empty dynamic matrix to zero jobs and deletes the placeholder, so
+ # the dependent publish job never receives a linux result and stays blocked while holding the
+ # concurrency group. One entry, which the linux job's if condition marks skipped, keeps the
+ # dependency resolvable; need_linux stays false so the placeholder never builds anything.
+ matrix={'include':[{'platform':'none','target':'','archive':''}]}
 tag=tag or 'warposs-'+datetime.datetime.fromtimestamp(stamp,datetime.timezone.utc).strftime('%Y%m%d')+'-'+head[:9]
 version=datetime.datetime.fromtimestamp(stamp,datetime.timezone.utc).strftime('%Y%m%d')+'.'+subprocess.check_output(['git','rev-list','--count','HEAD'],text=True).strip()
 with open(os.environ['GITHUB_OUTPUT'],'a') as output:
- for k,v in {'tag':tag,'version':version,'need_macos':str(needs_mac).lower(),'need_linux':str(bool(matrix['include'])).lower(),'linux_matrix':json.dumps(matrix,separators=(',',':'))}.items():output.write(k+'='+v+'\n')
+ for k,v in {'tag':tag,'version':version,'need_macos':str(needs_mac).lower(),'need_linux':str(need_linux).lower(),'linux_matrix':json.dumps(matrix,separators=(',',':'))}.items():output.write(k+'='+v+'\n')
