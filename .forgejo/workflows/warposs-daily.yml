@@ -1,9 +1,9 @@
-# Merges the public upstream into the private Forgejo main and verifies all platform assets.
-# Forgejo is primary; the same verified release attachments are exported to GitHub.
+# Merges the public upstream into the private Forgejo main, verifies all platform assets and
+# publishes them as a Forgejo release.
 #
 # Job order: prepare -> macos and both Linux distributions -> publish. Every required platform
 # must succeed or already have verified artifacts for the same tag. The complete set is checked
-# before pushing main; Forgejo and GitHub attachments are uploaded before either draft is opened.
+# before pushing main; every attachment is uploaded to the draft release before it is opened.
 # A failed build retains the previous release and leaves its validation artifacts available.
 name: WarpOss daily build
 
