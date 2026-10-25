@@ -27,7 +27,7 @@ TX 的定时任务每六小时触发 `.forgejo/workflows/warposs-daily.yml`，�
 1. prepare 固定 main 与 upstream master 的提交及合并时间，所有构建重建同一合并提交。它读取 main 中的 `script/linux/oss/platforms.json`，为尚缺产物或校验文件的发行版生成 Linux 构建矩阵。
 2. macos 在既有 macOS 自托管执行器测试并构建 OSS 应用，再使用固定证书签名。
 3. linux 在 TX 自托管执行器执行 `script/linux/bundle_oss <平台> <版本>`。Arch 在宿主原生编译、Arch 容器打包；Ubuntu 在 Ubuntu 24.04 容器内编译并生成 .deb，避免依赖 Arch 的 glibc。Ubuntu 与 Arch 的 Cargo 和 target 缓存相互独立，每个平台的 release-lto 超过 25 GiB 时才清理。构建复用执行器已有 HTTP 代理，不向容器传递发布凭据。
-4. publish 下载成功产物，核验非空且全部 SHA-256 一致后，推送合并后的 main 并创建或补齐 `warposs-<日期>-<main 提交>` 发布。Linux 矩阵中部分失败不会阻止成功发行版的产物发布。
+4. publish 下载本次构建的产物，并补入同一标签发布中已有的附件，核验非空且全部 SHA-256 一致，再确认 macOS 的 .zip、Arch 的 .pkg.tar.zst 与 Ubuntu 的 .deb 齐全后，推送合并后的 main 并创建或补齐 `warposs-<日期>-<main 提交>` 发布。任一平台构建失败时 publish 不运行，main 不推送，前一次发布保持不变。
 
 发布附件包括 `WarpOss.zip`、`warp-terminal-oss-<版本>-1-x86_64.pkg.tar.zst`、`warp-terminal-oss_<版本>_amd64.deb` 及每个包对应的 `.sha256`。包版本为 UTC 构建日期加 main 提交总数。Ubuntu 包在发布前检查包名、版本、架构、root 属主及动态库依赖，并从实际二进制生成最低共享库版本约束。OSS 的 .deb 不登记官方 Warp apt 源。
 
