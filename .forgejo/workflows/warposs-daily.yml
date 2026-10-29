@@ -190,11 +190,16 @@ jobs:
 
       - name: Build WarpOss
         working-directory: warp
+        env:
+          VERSION: ${{ needs.prepare.outputs.version }}
         # warp-agents drives WarpOss through local control (warpctrl), which upstream enables only
         # on the dev channel. The Scripting setting still defaults to off on each machine.
+        # --release-tag compiles the version into the binary; without it About shows a placeholder
+        # and local control reports no app version.
         run: |
           export SETTINGS_SCHEMA_SOURCE="$HOME/.local/share/warp/settings_schema.json"
-          ./script/macos/bundle --channel oss --arch aarch64 --nosign --features warp_control_cli
+          ./script/macos/bundle --channel oss --arch aarch64 --nosign --features warp_control_cli \
+            --release-tag "$VERSION"
 
       - name: Sign WarpOss
         working-directory: warp
