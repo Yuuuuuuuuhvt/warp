@@ -1,7 +1,7 @@
 import datetime,json,os,re,subprocess,urllib.request
 from pathlib import Path
 
-req=urllib.request.Request('https://git.luonto.me/api/v1/repos/yurun/warp/releases?limit=100',headers={'Authorization':'token '+os.environ['READ_TOKEN']})
+req=urllib.request.Request('https://git.luonto.me/api/v1/repos/yurun/warp-build/releases?limit=100',headers={'Authorization':'token '+os.environ['READ_TOKEN']})
 with urllib.request.urlopen(req,timeout=60) as response:releases=json.load(response)
 head=os.environ['HEAD'];stamp=int(os.environ['DATE'])
 tag=next((r['tag_name'] for r in releases if r['tag_name'].endswith('-'+head[:9])),None)

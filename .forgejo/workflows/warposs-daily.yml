@@ -60,7 +60,7 @@ jobs:
         run: |
           export GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=http.https://git.luonto.me/.extraheader
           export GIT_CONFIG_VALUE_0="Authorization: Basic $(printf 'yurun:%s' "$READ_TOKEN" | base64 -w0)"
-          echo "main=$(git ls-remote "https://git.luonto.me/yurun/warp.git" refs/heads/main | cut -f1)" >> "$GITHUB_OUTPUT"
+          echo "main=$(git ls-remote "https://git.luonto.me/yurun/warp-build.git" refs/heads/main | cut -f1)" >> "$GITHUB_OUTPUT"
           echo "upstream=$(git ls-remote https://github.com/warpdotdev/warp.git refs/heads/master | cut -f1)" >> "$GITHUB_OUTPUT"
           echo "date=$(date -u +%s)" >> "$GITHUB_OUTPUT"
 

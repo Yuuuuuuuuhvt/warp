@@ -4,7 +4,7 @@ from publish import Redirect
 
 opener=urllib.request.build_opener(Redirect())
 token=os.environ['RELEASE_WRITE_TOKEN']
-url='https://git.luonto.me/api/v1/repos/yurun/warp/releases/tags/'+urllib.parse.quote(os.environ['RELEASE_TAG'],safe='')
+url='https://git.luonto.me/api/v1/repos/yurun/warp-build/releases/tags/'+urllib.parse.quote(os.environ['RELEASE_TAG'],safe='')
 try:
  with opener.open(urllib.request.Request(url,headers={'Authorization':'token '+token}),timeout=60) as response:release=json.load(response)
 except urllib.error.HTTPError as error:
