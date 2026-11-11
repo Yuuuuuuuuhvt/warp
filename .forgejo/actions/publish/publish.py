@@ -62,6 +62,19 @@ def verified_files(name, directory):
     return files
 
 
+def canonical_base(opener, name, token):
+    """返回仓库当前路径的接口地址。
+
+    仓库改名后旧路径只对读请求跳转：Forgejo 以 301 回应写请求，urllib 跟随时把 POST 改成
+    GET，创建发布的请求就变成了列出发布，返回列表而不是新建的条目。这里先用一次 GET 取
+    full_name，后续全部请求直接打到新路径，产品名到仓库名的对应不必在这里维护。
+    """
+    req = urllib.request.Request(FORGEJO + "/api/v1/repos/yurun/" + name,
+                                 headers={"Authorization": "token " + token, "Accept": "application/json"})
+    with opener.open(req, timeout=60) as response:
+        return FORGEJO + "/api/v1/repos/" + json.load(response)["full_name"]
+
+
 def main():
     name = os.environ["RELEASE_REPOSITORY"].rsplit("/", 1)[-1]
     tag = os.environ["RELEASE_TAG"]
@@ -69,7 +82,8 @@ def main():
         raise RuntimeError("Invalid release tag")
     files = verified_files(name, os.environ["RELEASE_DIRECTORY"])
     opener = urllib.request.build_opener(Redirect())
-    providers = [(FORGEJO + "/api/v1/repos/yurun/" + name, os.environ["RELEASE_WRITE_TOKEN"], "token ")]
+    token = os.environ["RELEASE_WRITE_TOKEN"]
+    providers = [(canonical_base(opener, name, token), token, "token ")]
     releases = []
     for base, token, prefix in providers:
         def api(path, method="GET", body=None):
