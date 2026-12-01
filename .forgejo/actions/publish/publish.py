@@ -10,7 +10,7 @@ import urllib.error
 import urllib.parse
 import urllib.request
 
-ALLOWED = {"aria", "fiato", "warp", "solfeggio"}
+ALLOWED = {"aria", "fiato", "warp", "solfeggio", "agent-workbench"}
 FORGEJO = "https://git.luonto.me"
 
 
@@ -56,7 +56,9 @@ def verified_files(name, directory):
     expected = {"aria": ["aarch64-apple-darwin.tar.gz", "aarch64-unknown-linux-musl.tar.gz", "x86_64-unknown-linux-musl.tar.gz"],
                 "fiato": ["x86_64-unknown-linux-musl.tar.gz"],
                 "warp": [".zip", ".deb", ".pkg.tar.zst"],
-                "solfeggio": [".zip", ".deb", ".pkg.tar.zst"]}[name]
+                "solfeggio": [".zip", ".deb", ".pkg.tar.zst"],
+                "agent-workbench": ["aarch64-apple-darwin.tar.gz", "x86_64-apple-darwin.tar.gz",
+                                    "x86_64-unknown-linux-musl.tar.gz"]}[name]
     if any(not any(n.endswith(suffix) for n in archives) for suffix in expected):
         raise RuntimeError("Release is missing a required platform")
     return files
